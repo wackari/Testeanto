@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portafolio · React</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root {
+    --bg: #0b0d17;
+    --bg-soft: #121527;
+    --card: #171a2e;
+    --text: #e9ecff;
+    --muted: #9aa3c7;
+    --accent: #7c5cff;
+    --accent-2: #22d3ee;
+    --border: rgba(255, 255, 255, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.6;
+    scroll-behavior: smooth;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+
+  /* Navbar */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    background: rgba(11, 13, 23, 0.7);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .nav-links {
+    display: flex;
+    gap: 28px;
+  }
+  .nav-links a {
+    color: var(--muted);
+    font-size: 0.95rem;
+    transition: color 0.2s ease;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 1.4rem;
+    cursor: pointer;
+  }
+
+  /* Sections */
+  section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 96px 24px;
+  }
+  h1, h2, h3 { margin: 0 0 16px; line-height: 1.2; }
+  h2 {
+    font-size: 2rem;
+    display: inline-block;
+    position: relative;
+  }
+  h2::after {
+    content: "";
+    display: block;
+    height: 3px;
+    width: 48px;
+    margin-top: 10px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    border-radius: 2px;
+  }
+  p { color: var(--muted); }
+
+  /* Hero */
+  .hero {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(124, 92, 255, 0.25), transparent 50%),
+      radial-gradient(ellipse at 80% 30%, rgba(34, 211, 238, 0.15), transparent 45%);
+  }
+  .hero .eyebrow {
+    color: var(--accent-2);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.2rem);
+    font-weight: 800;
+  }
+  .hero .subtitle {
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .hero p {
+    max-width: 620px;
+    font-size: 1.05rem;
+  }
+  .cta {
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .btn.primary {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    border: none;
+    color: #0b0d17;
+  }
+  .btn.primary:hover { opacity: 0.92; }
+
+  /* About */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+    margin-top: 24px;
+  }
+  .avatar {
+    aspect-ratio: 1 / 1;
+    max-width: 320px;
+    border-radius: 20px;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(124, 92, 255, 0.6), transparent 60%),
+      radial-gradient(circle at 70% 70%, rgba(34, 211, 238, 0.5), transparent 60%),
+      var(--card);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* Skills */
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-top: 28px;
+  }
+  .chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+    font-size: 0.95rem;
+    transition: transform 0.15s ease, border-color 0.2s ease;
+  }
+  .chip:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+
+  /* Projects */
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
+    margin-top: 28px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .card h3 { font-size: 1.15rem; }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+  }
+  .tag {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(124, 92, 255, 0.15);
+    color: #c8b8ff;
+    border: 1px solid rgba(124, 92, 255, 0.3);
+  }
+  .card-links {
+    display: flex;
+    gap: 14px;
+    margin-top: 4px;
+    font-size: 0.9rem;
+  }
+  .card-links a {
+    color: var(--accent-2);
+    border-bottom: 1px dashed transparent;
+  }
+  .card-links a:hover { border-color: var(--accent-2); }
+
+  /* Contact */
+  .contact-wrap {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 520px;
+  }
+  .contact-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .contact-item span { color: var(--muted); }
+
+  footer {
+    text-align: center;
+    padding: 32px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* Mobile */
+  @media (max-width: 720px) {
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: var(--bg-soft);
+      flex-direction: column;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-links.open { display: flex; }
+    .nav-toggle { display: block; }
+    .about-grid { grid-template-columns: 1fr; }
+    .avatar { margin: 0 auto; }
+    section { padding: 72px 24px; }
+  }
+
+  /* Fade-in animation */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade { animation: fadeUp 0.7s ease both; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+const NAV = [
+  { id: "about", label: "Sobre mí" },
+  { id: "skills", label: "Habilidades" },
+  { id: "projects", label: "Proyectos" },
+  { id: "contact", label: "Contacto" },
+];
+
+const SKILLS = [
+  "JavaScript", "TypeScript", "React", "Next.js",
+  "Node.js", "Python", "HTML & CSS", "Tailwind",
+  "Git", "SQL", "REST APIs", "Testing",
+];
+
+const PROJECTS = [
+  {
+    title: "App de tareas colaborativa",
+    description: "Plataforma en tiempo real para gestionar tareas en equipo con sincronización instantánea.",
+    tags: ["React", "Node.js", "WebSockets"],
+    demo: "#",
+    code: "#",
+  },
+  {
+    title: "Dashboard de analíticas",
+    description: "Panel interactivo con visualizaciones de datos personalizables y exportación a CSV.",
+    tags: ["Next.js", "D3.js", "TypeScript"],
+    demo: "#",
+    code: "#",
+  },
+  {
+    title: "Tienda e-commerce",
+    description: "Tienda online con carrito, pasarela de pago y panel de administración completo.",
+    tags: ["React", "Stripe", "PostgreSQL"],
+    demo: "#",
+    code: "#",
+  },
+  {
+    title: "Juego en navegador",
+    description: "Plataformas 2D con físicas personalizadas, hecho 100% en Canvas y JavaScript.",
+    tags: ["Canvas", "JavaScript", "Game Dev"],
+    demo: "#",
+    code: "#",
+  },
+];
+
+function Nav() {
+  const [open, setOpen] = useState(false);
+  return (
+    <nav className="nav">
+      <div className="nav-inner">
+        <a href="#top" className="brand">{'<Tu Nombre />'}</a>
+        <button
+          className="nav-toggle"
+          onClick={() => setOpen(!open)}
+          aria-label="Menú"
+        >
+          ☰
+        </button>
+        <div className={`nav-links ${open ? "open" : ""}`}>
+          {NAV.map(n => (
+            <a key={n.id} href={`#${n.id}`} onClick={() => setOpen(false)}>
+              {n.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+function Hero() {
+  return (
+    <section id="top" className="hero">
+      <div className="eyebrow fade">Hola, soy</div>
+      <h1 className="fade delay-1">Tu Nombre.</h1>
+      <div className="subtitle fade delay-2">Construyo cosas para la web.</div>
+      <p className="fade delay-3">
+        Soy desarrollador/a de software enfocado/a en crear experiencias digitales
+        accesibles y atractivas. Actualmente trabajo con React, TypeScript y Node.js
+        para dar vida a productos que la gente disfruta usar.
+      </p>
+      <div className="cta fade delay-3">
+        <a href="#projects" className="btn primary">Ver proyectos</a>
+        <a href="#contact" className="btn">Contáctame</a>
+      </div>
+    </section>
+  );
+}
+
+function About() {
+  return (
+    <section id="about">
+      <h2>Sobre mí</h2>
+      <div className="about-grid">
+        <div>
+          <p>
+            Mi pasión por la programación empezó cuando decidí personalizar un blog
+            personal. Desde entonces he participado en proyectos de todo tamaño,
+            desde pequeñas startups hasta productos con miles de usuarios.
+          </p>
+          <p>
+            Me enfoco especialmente en interfaces limpias, código mantenible y
+            resolver problemas reales de usuarios. Siempre estoy aprendiendo algo
+            nuevo, ya sea una librería, un patrón de diseño o un idioma.
+          </p>
+        </div>
+        <div className="avatar" aria-hidden="true">TN</div>
+      </div>
+    </section>
+  );
+}
+
+function Skills() {
+  return (
+    <section id="skills">
+      <h2>Habilidades</h2>
+      <p>Tecnologías con las que trabajo a diario:</p>
+      <div className="skills">
+        {SKILLS.map(s => <div key={s} className="chip">{s}</div>)}
+      </div>
+    </section>
+  );
+}
+
+function Projects() {
+  return (
+    <section id="projects">
+      <h2>Proyectos destacados</h2>
+      <p>Una selección de trabajos recientes:</p>
+      <div className="projects">
+        {PROJECTS.map(p => (
+          <article key={p.title} className="card">
+            <h3>{p.title}</h3>
+            <p>{p.description}</p>
+            <div className="card-links">
+              <a href={p.demo} target="_blank" rel="noreferrer">Demo →</a>
+              <a href={p.code} target="_blank" rel="noreferrer">Código →</a>
+            </div>
+            <div className="tags">
+              {p.tags.map(t => <span key={t} className="tag">{t}</span>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  return (
+    <section id="contact">
+      <h2>Contacto</h2>
+      <p>
+        Actualmente estoy abierto/a a nuevas oportunidades. Si tienes un proyecto
+        en mente o simplemente quieres saludar, ¡escríbeme!
+      </p>
+      <div className="contact-wrap">
+        <a className="contact-item" href="mailto:hola@ejemplo.com">
+          <strong>Email</strong><span>hola@ejemplo.com</span>
+        </a>
+        <a className="contact-item" href="https://github.com" target="_blank" rel="noreferrer">
+          <strong>GitHub</strong><span>github.com/tu-usuario</span>
+        </a>
+        <a className="contact-item" href="https://linkedin.com" target="_blank" rel="noreferrer">
+          <strong>LinkedIn</strong><span>linkedin.com/in/tu-usuario</span>
+        </a>
+        <a className="contact-item" href="https://twitter.com" target="_blank" rel="noreferrer">
+          <strong>Twitter</strong><span>@tu_usuario</span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
+function App() {
+  return (
+    <>
+      <Nav />
+      <Hero />
+      <About />
+      <Skills />
+      <Projects />
+      <Contact />
+      <footer>
+        Hecho con React · © {new Date().getFullYear()} Tu Nombre
+      </footer>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
